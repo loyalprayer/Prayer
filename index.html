@@ -168,32 +168,74 @@
       display: none;
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.82);
       z-index: 20;
       justify-content: center;
       align-items: center;
-      backdrop-filter: blur(5px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
     .lot-box {
-      background: #1c1c1e;
-      border: 1px solid #d4af37;
-      border-radius: 20px;
-      padding: 20px;
-      color: #fff;
-      width: 90%;
-      max-width: 380px;
-      max-height: 82vh; /* 限制高度，讓長文可以在裡面滑動 */
+      background: linear-gradient(180deg, #211d18 0%, #151416 100%);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      border-radius: 22px;
+      color: #f3efe8;
+      width: 92%;
+      max-width: 420px;
+      max-height: 86vh;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.9);
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 215, 0, 0.08) inset;
     }
-    #lot-content-area {
-      overflow-y: auto; /* 允許上下滑動閱讀詳解 */
-      text-align: left;
-      margin-bottom: 15px;
-      padding-right: 5px;
-      user-select: text; /* 允許籤文捲動 */
-      -webkit-user-select: text;
+    .lot-top-header {
+      padding: 16px 18px 12px 18px;
+      text-align: center;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.1) 0%, rgba(212, 175, 55, 0) 100%);
+      flex-shrink: 0;
+    }
+    .lot-meta-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .lot-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .lot-badge-num {
+      background: rgba(255, 215, 0, 0.14);
+      color: #ffd97d;
+      border: 1px solid rgba(255, 215, 0, 0.35);
+    }
+    .lot-badge-upper {
+      background: rgba(212, 175, 55, 0.25);
+      color: #ffe57f;
+      border: 1px solid rgba(255, 215, 0, 0.6);
+    }
+    .lot-badge-middle {
+      background: rgba(255, 167, 38, 0.16);
+      color: #ffcc80;
+      border: 1px solid rgba(255, 183, 77, 0.45);
+    }
+    .lot-badge-lower {
+      background: rgba(144, 164, 174, 0.18);
+      color: #cfd8dc;
+      border: 1px solid rgba(144, 164, 174, 0.42);
+    }
+    .lot-badge-palace {
+      background: rgba(255, 255, 255, 0.07);
+      color: #cfc8be;
+      border: 1px solid rgba(255, 255, 255, 0.15);
     }
     .lot-header {
       text-align: center;
@@ -204,42 +246,424 @@
       border-bottom: 1px solid rgba(255,215,0,0.3);
       padding-bottom: 8px;
     }
-    .lot-poem {
-      background: rgba(212, 175, 55, 0.12);
-      border-left: 3px solid #ffd700;
-      padding: 12px;
-      font-size: 17px;
-      line-height: 1.6;
-      color: #fff;
-      margin-bottom: 12px;
-      text-align: center;
-      font-weight: bold;
+    #lot-title {
+      color: #fff6dc;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      font-family: "Songti TC", "Noto Serif TC", "STSong", "PMingLiU", Georgia, serif;
+      line-height: 1.3;
     }
-    .lot-summary {
-      font-size: 15px;
-      color: #ddd;
-      line-height: 1.5;
-      margin-bottom: 12px;
-    }
-    .lot-full-details {
+    /* 分頁導覽列 */
+    #lot-tabs {
       display: none;
-      font-size: 14px;
-      color: #bbb;
-      line-height: 1.6;
-      white-space: pre-wrap; /* 保留原本 Word 的換行排版 */
-      border-top: 1px dashed #555;
-      padding-top: 12px;
-      margin-top: 10px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.28);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
     }
-    .expand-btn {
-      width: 100%;
-      background: rgba(255,255,255,0.1);
-      color: #ffd700;
-      border: 1px solid rgba(255,215,0,0.4);
-      padding: 8px;
+    .lot-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #a89f92;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 4px;
       border-radius: 10px;
-      font-size: 14px;
       cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .lot-tab-btn.active {
+      background: rgba(212, 175, 55, 0.2);
+      color: #ffd97d;
+      border-color: rgba(212, 175, 55, 0.48);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    #lot-content-area {
+      flex: 1;
+      overflow-y: auto;
+      text-align: left;
+      padding: 14px 16px 16px 16px;
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-overflow-scrolling: touch;
+    }
+    #lot-content-area::-webkit-scrollbar {
+      width: 4px;
+    }
+    #lot-content-area::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.35);
+      border-radius: 4px;
+    }
+    .lot-placeholder-box {
+      text-align: center;
+      color: #b8b0a4;
+      padding: 36px 14px;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+    .lot-placeholder-icon {
+      font-size: 42px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 4px 10px rgba(212, 175, 55, 0.35));
+    }
+    .lot-tab-panel {
+      display: none;
+      animation: lotFadeIn 0.22s ease;
+    }
+    .lot-tab-panel.active {
+      display: block;
+    }
+    @keyframes lotFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* 籤詩典雅排版 */
+    .lot-poem-card {
+      background: radial-gradient(circle at top, rgba(212, 175, 55, 0.16) 0%, rgba(212, 175, 55, 0.05) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      border-radius: 14px;
+      padding: 16px 14px;
+      margin-bottom: 14px;
+      text-align: center;
+      position: relative;
+    }
+    .lot-poem-card::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+    .lot-poem-label {
+      font-size: 11px;
+      color: #d4af37;
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+    .lot-poem-lines {
+      font-family: "Songti TC", "Noto Serif TC", "STSong", "PMingLiU", Georgia, serif;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.9;
+      letter-spacing: 3px;
+      color: #fff9ea;
+    }
+    .lot-poem-line {
+      display: block;
+    }
+    .lot-footnote {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(212, 175, 55, 0.22);
+      font-size: 12px;
+      color: #a9a094;
+      line-height: 1.5;
+      text-align: left;
+    }
+    /* 本簽精髓重點條 */
+    .lot-essence-card {
+      background: rgba(212, 175, 55, 0.11);
+      border-left: 3px solid #ffd700;
+      border-radius: 0 12px 12px 0;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+    .lot-section-eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e6c15a;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .lot-essence-text {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #fff6dc;
+      line-height: 1.55;
+    }
+    /* 通用資訊卡片 */
+    .lot-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 13px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .lot-card:last-child {
+      margin-bottom: 0;
+    }
+    .lot-kv-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+    }
+    .lot-kv-row:first-child {
+      padding-top: 0;
+    }
+    .lot-kv-row:last-child {
+      padding-bottom: 0;
+    }
+    .lot-kv-row + .lot-kv-row {
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .lot-kv-tag {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffd97d;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 7px;
+      padding: 2px 8px;
+      margin-top: 2px;
+    }
+    .lot-kv-val {
+      font-size: 14.5px;
+      color: #e9e4dc;
+      line-height: 1.65;
+      flex: 1;
+    }
+    .lot-body-text {
+      font-size: 14.5px;
+      color: #ded9d1;
+      line-height: 1.75;
+    }
+    .lot-body-text p {
+      margin: 0 0 9px 0;
+    }
+    .lot-body-text p:last-child {
+      margin-bottom: 0;
+    }
+    /* 仙機三欄宮格 */
+    .xianji-intro {
+      font-size: 12.5px;
+      color: #a89f92;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .xianji-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .xianji-item {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 11px;
+      padding: 9px 7px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+    .xianji-key {
+      font-size: 11.5px;
+      color: #a89f92;
+      letter-spacing: 0.8px;
+    }
+    .xianji-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f3efe8;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .xianji-item.tone-good {
+      background: rgba(212, 175, 55, 0.09);
+      border-color: rgba(212, 175, 55, 0.28);
+    }
+    .xianji-item.tone-good .xianji-val {
+      color: #ffe082;
+    }
+    .xianji-item.tone-warn {
+      background: rgba(239, 108, 0, 0.08);
+      border-color: rgba(255, 138, 101, 0.26);
+    }
+    .xianji-item.tone-warn .xianji-val {
+      color: #ffab91;
+    }
+    .xianji-notice {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px;
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 15.5px;
+      color: #ffe57f;
+      line-height: 1.8;
+    }
+    /* 分類解籤折疊卡 */
+    .topic-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .topic-count {
+      font-size: 12.5px;
+      color: #a89f92;
+    }
+    .topic-toggle-all {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      color: #ffd97d;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .topic-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .topic-card:last-child {
+      margin-bottom: 0;
+    }
+    .topic-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #f3efe8;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .topic-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .topic-icon {
+      font-size: 16px;
+      width: 22px;
+      text-align: center;
+    }
+    .topic-chevron {
+      font-size: 12px;
+      color: #a89f92;
+      transition: transform 0.2s ease;
+    }
+    .topic-card.open .topic-chevron {
+      transform: rotate(180deg);
+      color: #ffd97d;
+    }
+    .topic-card.open {
+      border-color: rgba(212, 175, 55, 0.35);
+      background: rgba(212, 175, 55, 0.05);
+    }
+    .topic-body {
+      display: none;
+      padding: 0 13px 12px 13px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .topic-card.open .topic-body {
+      display: block;
+    }
+    .topic-qa-item {
+      padding-top: 9px;
+      margin-top: 9px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+      font-size: 14px;
+      line-height: 1.7;
+      color: #ddd8cf;
+    }
+    .topic-qa-item:first-child {
+      margin-top: 0;
+      border-top: none;
+    }
+    .topic-q {
+      display: block;
+      color: #ffd97d;
+      font-weight: 600;
+      font-size: 13.5px;
+      margin-bottom: 3px;
+    }
+    /* 詳解與典故 */
+    .advice-card {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.14) 0%, rgba(212, 175, 55, 0.05) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 13px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+    .advice-theme-pill {
+      display: inline-block;
+      background: rgba(255, 215, 0, 0.2);
+      color: #ffe57f;
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .story-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 13px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+    .story-card:last-child {
+      margin-bottom: 0;
+    }
+    .story-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      flex-wrap: wrap;
+    }
+    .story-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1c1a17;
+      background: linear-gradient(135deg, #e5c158, #c4962c);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .story-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff3d1;
+    }
+    .lot-footer {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 16px 14px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+    .lot-footer .action-btn,
+    .lot-footer .close-btn {
+      margin: 0;
+      flex: 1;
+      max-width: 150px;
     }
     /* 底部三個浮動按鈕水平整齊排列 */
     #bwei-trigger-btn, #lot-trigger-btn, #sutra-trigger-btn {
@@ -425,7 +849,7 @@
 	<button id="reset-btn" onclick="resetDays(event)">重置</button>
   </div>
 <!-- 左側中間的擲筊按鈕 -->
-  <button id="bwei-trigger-btn" onclick="openBweiModal(event)">🌙 擲筊</button>
+  <button id="bwei-trigger-btn" onclick="openBweiModal(event)">擲筊</button>
 
   <!-- 擲筊彈出視窗 -->
   <div id="bwei-modal" onclick="closeBweiModal(event)">
@@ -439,42 +863,57 @@
       </div>
       <div id="bwei-result-text">準備請示...</div>
       <div>
-        <button class="action-btn" onclick="castBwei()">🙏 擲筊 (Cast)</button>
+        <button class="action-btn" onclick="castBwei()">擲筊</button>
         <button class="close-btn" onclick="closeBweiModal(event)">關閉</button>
       </div>
     </div>
   </div>
   <!-- 右側中間的求籤按鈕 -->
-  <button id="lot-trigger-btn" onclick="openLotModal(event)">🎋 求籤</button>
+  <button id="lot-trigger-btn" onclick="openLotModal(event)">求籤</button>
 
   <!-- 求籤彈出視窗 -->
   <div id="lot-modal" onclick="closeLotModal(event)">
     <div class="lot-box" onclick="event.stopPropagation()">
-      <div class="lot-header" id="lot-title">觀音菩薩靈簽</div>
+      <!-- 固定頂部籤頭 -->
+      <div class="lot-top-header">
+        <div class="lot-meta-row" id="lot-meta-row" style="display:none;"></div>
+        <div id="lot-title">觀音菩薩靈簽</div>
+      </div>
+
+      <!-- 分頁導覽列 (抽籤後顯示) -->
+      <div id="lot-tabs" role="tablist">
+        <button class="lot-tab-btn active" data-tab="overview" onclick="switchLotTab('overview')">籤詩總覽</button>
+        <button class="lot-tab-btn" data-tab="xianji" onclick="switchLotTab('xianji')">仙機</button>
+        <button class="lot-tab-btn" data-tab="topics" onclick="switchLotTab('topics')">分類解籤</button>
+        <button class="lot-tab-btn" data-tab="stories" onclick="switchLotTab('stories')">詳解典故</button>
+      </div>
       
       <!-- 籤詩內容捲動區 -->
       <div id="lot-content-area">
-        <div id="lot-placeholder" style="text-align:center; color:#888; padding: 30px 10px;">
-          請在心中默念您的問題或祈求，<br>然後點擊下方「抽靈籤」按鈕。
+        <div id="lot-placeholder" class="lot-placeholder-box">
+          <div class="lot-placeholder-icon">🎋</div>
+          請在心中默念您的問題或祈求，<br>
+          誠心祈請觀世音菩薩指點迷津，<br>
+          然後點擊下方「抽靈籤」按鈕。
         </div>
         
         <div id="lot-result-box" style="display:none;">
-          <div class="lot-poem" id="lot-poem"></div>
-          <div class="lot-summary" id="lot-summary"></div>
-          <button class="expand-btn" id="expand-btn" onclick="toggleFullLot()">📖 展開完整解籤與故事</button>
-          <div class="lot-full-details" id="lot-full"></div>
+          <div id="lot-panel-overview" class="lot-tab-panel active"></div>
+          <div id="lot-panel-xianji" class="lot-tab-panel"></div>
+          <div id="lot-panel-topics" class="lot-tab-panel"></div>
+          <div id="lot-panel-stories" class="lot-tab-panel"></div>
         </div>
       </div>
 
       <!-- 底部按鈕 -->
-      <div style="text-align: center; padding-top: 5px;">
-        <button class="action-btn" onclick="drawLot()">🎋 抽靈籤 (Draw)</button>
+      <div class="lot-footer">
+        <button class="action-btn" id="draw-lot-btn" onclick="drawLot()">抽靈籤</button>
         <button class="close-btn" onclick="closeLotModal(event)">關閉</button>
       </div>
     </div>
   </div>
   <!-- 左側下方的心經按鈕 -->
-  <button id="sutra-trigger-btn" onclick="openSutraModal(event)">📿 心經</button>
+  <button id="sutra-trigger-btn" onclick="openSutraModal(event)">心經</button>
 
   <!-- 心經與法器彈出視窗 -->
   <div id="sutra-modal" onclick="closeSutraModal(event)">
@@ -519,7 +958,7 @@
 
       <!-- 底部控制按鈕 -->
       <div style="text-align: center;">
-        <button class="close-btn" onclick="resetSutraProgress()">🔄 重頭唸</button>
+        <button class="close-btn" onclick="resetSutraProgress()">重頭唸</button>
         <button class="close-btn" onclick="closeSutraModal(event)">關閉</button>
       </div>
     </div>
@@ -660,42 +1099,239 @@
         text.innerHTML = '<strong style="color:#ff3b30; font-size:18px;">【陰筊 (False)】</strong><br>菩薩不允，此事不宜或時機未到。';
       }
     }
-// --- 觀音百籤 自動解析與抽籤邏輯 (修正精準版) ---
+// --- 觀音百籤 結構化解析與顯示邏輯 ---
     let parsedLots = [];
+    let currentLot = null;
+
+    const LOT_CATEGORY_META = [
+      { key: '凡事做事', label: '凡事做事', icon: '🧭' },
+      { key: '愛情婚姻', label: '愛情婚姻', icon: '💞' },
+      { key: '工作求職 創業事業', label: '工作求職・創業事業', icon: '💼' },
+      { key: '考試競賽 陞遷競選', label: '考試競賽・陞遷競選', icon: '🎓' },
+      { key: '陞遷競選', label: '陞遷競選', icon: '🎓' },
+      { key: '投資理財', label: '投資理財', icon: '📈' },
+      { key: '經商生意', label: '經商生意', icon: '🏪' },
+      { key: '房地交易', label: '房地交易', icon: '🏠' },
+      { key: '治病健康', label: '治病健康', icon: '🩺' },
+      { key: '轉換變更', label: '轉換變更', icon: '🔄' },
+      { key: '求孕求子', label: '求孕求子', icon: '👶' },
+      { key: '官司訴訟', label: '官司訴訟', icon: '⚖️' },
+      { key: '尋人尋物', label: '尋人尋物', icon: '🔍' },
+      { key: '遠行出國', label: '遠行出國', icon: '✈️' }
+    ];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 修正原始文本中偶發的雙反引號與多餘中文空格
+    function cleanChineseText(str) {
+      let s = String(str || '').trim();
+      // 修正 」文字」 -> 「文字」
+      if (!s.includes('「')) {
+        s = s.replace(/」([^」\n]+)」/g, '「$1」');
+      }
+      // 移除中文字符間多餘的空格 (相容所有 Safari 版本)
+      const cjkSpace = /([\u4e00-\u9fff，。；：！？（）「」])\s+([\u4e00-\u9fff，。；：！？（）「」])/g;
+      let prev;
+      do {
+        prev = s;
+        s = s.replace(cjkSpace, '$1$2');
+      } while (s !== prev);
+      return s;
+    }
+
+    function parseXianji(rawText) {
+      const cleaned = rawText.trim();
+      const tokens = cleaned.split(/[。．]+/).map(t => t.trim()).filter(Boolean);
+      const pairs = [];
+      tokens.forEach(tok => {
+        const m = tok.match(/^([^：:]{1,6})[：:]\s*(.*)$/);
+        if (m) {
+          pairs.push({ key: m[1].trim(), val: m[2].trim() });
+        } else if (pairs.length > 0 && tok !== '尋人') {
+          const prev = pairs[pairs.length - 1];
+          const sep = /^[（(]/.test(tok) ? ' ' : '・';
+          prev.val = prev.val ? `${prev.val}${sep}${tok}` : tok;
+        } else if (tok === '尋人') {
+          pairs.push({ key: '尋人', val: '待定' });
+        }
+      });
+      return { pairs, raw: cleaned };
+    }
+
+    function getXianjiTone(val) {
+      if (/(大吉|大利|大旺|上吉|吉|利|成|合|旺|順|安|生男|生女|見|好|遂|貴人|有理|至|必愈)/.test(val) &&
+          !/(不利|不吉|欠利|欠吉|欠安|不安|不合|未成|未合|不就|不見|無|凶|難|阻|虧|損|衰|防|空|驚|虛驚|災)/.test(val)) {
+        return 'tone-good';
+      }
+      if (/(凶|不利|欠利|欠吉|不安|欠安|不合|難|阻|虧|損|衰|空|不見|災|反覆|無)/.test(val)) {
+        return 'tone-warn';
+      }
+      return '';
+    }
+
+    function parseDetailSections(rawText) {
+      const m = rawText.match(/(?:此簽有|此籤有)/);
+      let before = rawText.trim();
+      let advice = '';
+      if (m) {
+        before = rawText.slice(0, m.index).trim();
+        advice = cleanChineseText(rawText.slice(m.index).trim());
+      }
+      const segs = before
+        .replace(/。\)?\s+/g, '。\n')
+        .split('\n')
+        .map(s => cleanChineseText(s.replace(/^\)\s*/, '')))
+        .filter(Boolean);
+
+      const modern = segs.length > 0 ? segs[0] : '';
+      const classical = segs.length > 1 ? segs.slice(1) : [];
+
+      let adviceTheme = '';
+      const themeMatch = advice.match(/(?:此簽有|此籤有)[「『]([^」』]+)[」』]之意/);
+      if (themeMatch) {
+        adviceTheme = themeMatch[1];
+      }
+
+      return { modern, classical, advice, adviceTheme };
+    }
+
+    function parseSingleLot(part) {
+      const lines = part.trim().split('\n').map(l => l.trim()).filter(Boolean);
+      const headerMatch = lines[0].match(/^觀音靈簽第(\d+)簽[：:]\s*(.+?)\s*吉凶宮位[：:]\s*(.+)$/);
+      const num = headerMatch ? parseInt(headerMatch[1], 10) : 0;
+      const name = headerMatch ? headerMatch[2].trim() : lines[0];
+      const rankFull = headerMatch ? headerMatch[3].trim() : '';
+
+      let grade = '';
+      let palace = '';
+      const rankMatch = rankFull.match(/^(上[簽籤]|中[簽籤]|下[簽籤])(.*)$/);
+      if (rankMatch) {
+        grade = rankMatch[1];
+        palace = rankMatch[2].trim();
+      } else {
+        grade = rankFull;
+      }
+
+      const data = {
+        num,
+        name,
+        grade,
+        palace,
+        title: lines[0],
+        poemLines: [],
+        poemNotes: [],
+        meaning: '',
+        meaningNotes: [],
+        explain: '',
+        explainNotes: [],
+        detailRaw: [],
+        xianjiRaw: [],
+        overview: [],
+        essence: [],
+        categories: [],
+        stories: []
+      };
+
+      let sec = null;
+      let curCat = null;
+      let curStory = null;
+
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i];
+
+        if (/^詩曰[：:]?$/.test(line)) { sec = 'poem'; continue; }
+        if (/^詩意[：:]?$/.test(line)) { sec = 'meaning'; continue; }
+        if (/^解曰[：:]?$/.test(line)) { sec = 'explain'; continue; }
+        if (/^詳解[：:]?$/.test(line)) { sec = 'detail'; continue; }
+        if (/^仙機[：:]?$/.test(line)) { sec = 'xianji'; continue; }
+        if (/^觀音靈簽第\d+簽[：:]\s*整體解籤$/.test(line)) { sec = 'overview'; continue; }
+        if (/^本簽精髓[：:]?$/.test(line)) { sec = 'essence'; continue; }
+
+        // 故事標題 (包含第 53 簽換行格式)
+        if (/^籤詩故事[一二三]?$/.test(line) && i + 1 < lines.length && lines[i + 1].startsWith('❃')) {
+          curStory = {
+            label: line.replace('籤詩', ''),
+            title: lines[i + 1].replace(/^❃\s*/, '').trim(),
+            paragraphs: []
+          };
+          data.stories.push(curStory);
+          sec = 'story';
+          i++;
+          continue;
+        }
+        const storyMatch = line.match(/^(籤詩故事[一二三]?)\s*❃\s*(.+)$/);
+        if (storyMatch) {
+          curStory = {
+            label: storyMatch[1].replace('籤詩', ''),
+            title: storyMatch[2].trim(),
+            paragraphs: []
+          };
+          data.stories.push(curStory);
+          sec = 'story';
+          continue;
+        }
+
+        // 分類解籤標題
+        const matchedCat = LOT_CATEGORY_META.find(c => {
+          const escaped = c.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return new RegExp('^' + escaped + '[：:]?$').test(line);
+        });
+        if (matchedCat) {
+          curCat = { key: matchedCat.key, label: matchedCat.label, icon: matchedCat.icon, lines: [] };
+          data.categories.push(curCat);
+          sec = 'category';
+          continue;
+        }
+
+        // 填入內容
+        if (sec === 'poem') {
+          if (line.startsWith('註')) {
+            data.poemNotes.push(line);
+          } else {
+            const clauses = line.split(/[。，；！？,;.]+/).map(c => c.trim()).filter(Boolean);
+            data.poemLines.push(...clauses);
+          }
+        } else if (sec === 'meaning') {
+          if (line.startsWith('註')) data.meaningNotes.push(line);
+          else data.meaning += (data.meaning ? ' ' : '') + line;
+        } else if (sec === 'explain') {
+          if (line.startsWith('註')) data.explainNotes.push(line);
+          else data.explain += (data.explain ? ' ' : '') + line;
+        } else if (sec === 'detail') {
+          data.detailRaw.push(line);
+        } else if (sec === 'xianji') {
+          data.xianjiRaw.push(line);
+        } else if (sec === 'overview') {
+          data.overview.push(cleanChineseText(line));
+        } else if (sec === 'essence') {
+          data.essence.push(cleanChineseText(line));
+        } else if (sec === 'category' && curCat) {
+          curCat.lines.push(cleanChineseText(line));
+        } else if (sec === 'story' && curStory) {
+          curStory.paragraphs.push(cleanChineseText(line));
+        }
+      }
+
+      data.xianji = parseXianji(data.xianjiRaw.join(' '));
+      data.detail = parseDetailSections(data.detailRaw.join(' '));
+      return data;
+    }
 
     function initLotsData() {
       if (typeof RAW_LOTS_TEXT === 'undefined') return;
       parsedLots = [];
       
-      // 修正：只切割帶有「吉凶宮位」的真正籤頭，不會被中間的「整體解籤」誤導！
       const parts = RAW_LOTS_TEXT.split(/(?=觀音靈簽第\d+簽[^\n]*吉凶宮位)/);
-      
       parts.forEach(part => {
         if (part.trim().startsWith('觀音靈簽第') && part.includes('詩曰：')) {
-          const lines = part.trim().split('\n').map(l => l.trim()).filter(l => l !== '');
-          const title = lines[0]; // 第一行：籤名與吉凶
-          
-          const getSection = (startKey, endKey) => {
-            const sIdx = part.indexOf(startKey);
-            if (sIdx === -1) return '';
-            const contentStart = sIdx + startKey.length;
-            const eIdx = part.indexOf(endKey, contentStart);
-            return eIdx !== -1 ? part.substring(contentStart, eIdx).trim() : '';
-          };
-
-          const poem = getSection('詩曰：', '詩意：').split('註：')[0].trim();
-          const meaning = getSection('詩意：', '解曰：').split('註：')[0].trim();
-          const explain = getSection('解曰：', '詳解').split('註：')[0].trim();
-          const essence = getSection('本簽精髓：', '凡事做事：').trim();
-
-          parsedLots.push({
-            title: title,
-            poem: poem,
-            meaning: meaning,
-            explain: explain,
-            essence: essence,
-            fullText: part.trim()
-          });
+          parsedLots.push(parseSingleLot(part));
         }
       });
       console.log('成功載入觀音靈籤共：' + parsedLots.length + ' 籤');
@@ -713,6 +1349,215 @@
       document.getElementById('lot-modal').style.display = 'none';
     }
 
+    function switchLotTab(tabName) {
+      const tabs = document.querySelectorAll('#lot-tabs .lot-tab-btn');
+      tabs.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      ['overview', 'xianji', 'topics', 'stories'].forEach(name => {
+        const panel = document.getElementById('lot-panel-' + name);
+        if (panel) panel.classList.toggle('active', name === tabName);
+      });
+      document.getElementById('lot-content-area').scrollTop = 0;
+    }
+
+    function toggleTopicCard(btn) {
+      const card = btn.closest('.topic-card');
+      if (card) card.classList.toggle('open');
+      updateToggleAllBtnLabel();
+    }
+
+    function toggleAllTopics() {
+      const cards = document.querySelectorAll('#lot-panel-topics .topic-card');
+      const allOpen = Array.from(cards).every(c => c.classList.contains('open'));
+      cards.forEach(c => c.classList.toggle('open', !allOpen));
+      updateToggleAllBtnLabel();
+    }
+
+    function updateToggleAllBtnLabel() {
+      const btn = document.getElementById('toggle-all-topics-btn');
+      if (!btn) return;
+      const cards = document.querySelectorAll('#lot-panel-topics .topic-card');
+      const allOpen = cards.length > 0 && Array.from(cards).every(c => c.classList.contains('open'));
+      btn.innerText = allOpen ? '全部收起' : '全部展開';
+    }
+
+    function formatTopicLine(line) {
+      // 將「若問...？」或「整體愛情運：」這類提問前綴醒目標示
+      const qIdx = line.indexOf('？');
+      if (qIdx > 0 && qIdx <= 28 && line.length > qIdx + 1) {
+        const q = line.slice(0, qIdx + 1);
+        const a = line.slice(qIdx + 1).trim();
+        return `<div class="topic-qa-item"><span class="topic-q">${escapeHtml(q)}</span>${escapeHtml(a)}</div>`;
+      }
+      const cIdx = line.indexOf('：');
+      if (cIdx > 0 && cIdx <= 12 && line.length > cIdx + 1) {
+        const q = line.slice(0, cIdx);
+        const a = line.slice(cIdx + 1).trim();
+        return `<div class="topic-qa-item"><span class="topic-q">${escapeHtml(q)}</span>${escapeHtml(a)}</div>`;
+      }
+      return `<div class="topic-qa-item">${escapeHtml(line)}</div>`;
+    }
+
+    function renderLot(lot) {
+      currentLot = lot;
+
+      // 1. 頂部標籤與籤名
+      const gradeClass = lot.grade.startsWith('上')
+        ? 'lot-badge-upper'
+        : lot.grade.startsWith('下')
+          ? 'lot-badge-lower'
+          : 'lot-badge-middle';
+
+      const metaRow = document.getElementById('lot-meta-row');
+      metaRow.style.display = 'flex';
+      metaRow.innerHTML =
+        `<span class="lot-badge lot-badge-num">第 ${lot.num} 簽</span>` +
+        (lot.grade ? `<span class="lot-badge ${gradeClass}">${escapeHtml(lot.grade)}</span>` : '') +
+        (lot.palace ? `<span class="lot-badge lot-badge-palace">${escapeHtml(lot.palace)}</span>` : '');
+
+      document.getElementById('lot-title').innerText = lot.name;
+      document.getElementById('lot-tabs').style.display = 'grid';
+      document.getElementById('lot-placeholder').style.display = 'none';
+      document.getElementById('lot-result-box').style.display = 'block';
+      document.getElementById('draw-lot-btn').innerText = '再求一籤';
+
+      // 2. 分頁一：籤詩總覽
+      const poemHtml = lot.poemLines
+        .map(line => `<span class="lot-poem-line">${escapeHtml(line)}</span>`)
+        .join('');
+      const poemNotesHtml = lot.poemNotes.length
+        ? `<div class="lot-footnote">${lot.poemNotes.map(escapeHtml).join('<br>')}</div>`
+        : '';
+
+      const meaningNoteHtml = lot.meaningNotes.length
+        ? `<div class="lot-footnote">${lot.meaningNotes.map(escapeHtml).join('<br>')}</div>`
+        : '';
+      const explainNoteHtml = lot.explainNotes.length
+        ? `<div class="lot-footnote">${lot.explainNotes.map(escapeHtml).join('<br>')}</div>`
+        : '';
+
+      const overviewHtml = lot.overview.length
+        ? `<div class="lot-card">
+             <div class="lot-section-eyebrow">✦ 整體解籤</div>
+             <div class="lot-body-text">${lot.overview.map(p => `<p>${escapeHtml(p)}</p>`).join('')}</div>
+           </div>`
+        : '';
+
+      document.getElementById('lot-panel-overview').innerHTML = `
+        <div class="lot-poem-card">
+          <div class="lot-poem-label">觀 音 靈 籤 詩 曰</div>
+          <div class="lot-poem-lines">${poemHtml}</div>
+          ${poemNotesHtml}
+        </div>
+        ${lot.essence.length ? `
+          <div class="lot-essence-card">
+            <div class="lot-section-eyebrow">✦ 本簽精髓</div>
+            <div class="lot-essence-text">${lot.essence.map(escapeHtml).join('<br>')}</div>
+          </div>` : ''}
+        <div class="lot-card">
+          <div class="lot-kv-row">
+            <span class="lot-kv-tag">詩意</span>
+            <div class="lot-kv-val">${escapeHtml(lot.meaning)}${meaningNoteHtml}</div>
+          </div>
+          <div class="lot-kv-row">
+            <span class="lot-kv-tag">解曰</span>
+            <div class="lot-kv-val">${escapeHtml(lot.explain)}${explainNoteHtml}</div>
+          </div>
+        </div>
+        ${overviewHtml}
+      `;
+
+      // 3. 分頁二：仙機宮格
+      if (lot.xianji.pairs.length > 0) {
+        const itemsHtml = lot.xianji.pairs.map(item => {
+          const tone = getXianjiTone(item.val);
+          return `
+            <div class="xianji-item ${tone}">
+              <span class="xianji-key">${escapeHtml(item.key)}</span>
+              <span class="xianji-val">${escapeHtml(item.val)}</span>
+            </div>`;
+        }).join('');
+        document.getElementById('lot-panel-xianji').innerHTML = `
+          <div class="xianji-intro">
+            <span>傳統仙機各項簡示</span>
+            <span>共 ${lot.xianji.pairs.length} 項</span>
+          </div>
+          <div class="xianji-grid">${itemsHtml}</div>
+        `;
+      } else {
+        document.getElementById('lot-panel-xianji').innerHTML = `
+          <div class="xianji-notice">${escapeHtml(lot.xianji.raw)}</div>
+        `;
+      }
+
+      // 4. 分頁三：分類解籤
+      const topicsHtml = lot.categories.map((cat, idx) => {
+        const openClass = idx === 0 ? ' open' : '';
+        const bodyHtml = cat.lines.map(formatTopicLine).join('');
+        return `
+          <div class="topic-card${openClass}">
+            <button type="button" class="topic-header" onclick="toggleTopicCard(this)">
+              <span class="topic-title-wrap">
+                <span class="topic-icon">${cat.icon}</span>
+                <span>${escapeHtml(cat.label)}</span>
+              </span>
+              <span class="topic-chevron">▼</span>
+            </button>
+            <div class="topic-body">${bodyHtml}</div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('lot-panel-topics').innerHTML = `
+        <div class="topic-toolbar">
+          <span class="topic-count">點擊各分類查看對應指引（共 ${lot.categories.length} 項）</span>
+          <button type="button" class="topic-toggle-all" id="toggle-all-topics-btn" onclick="toggleAllTopics()">全部展開</button>
+        </div>
+        ${topicsHtml}
+      `;
+
+      // 5. 分頁四：詳解與典故
+      let storiesPanelHtml = '';
+      if (lot.detail.advice) {
+        storiesPanelHtml += `
+          <div class="advice-card">
+            <div class="lot-section-eyebrow">✦ 處世啟示</div>
+            ${lot.detail.adviceTheme ? `<div class="advice-theme-pill">「${escapeHtml(lot.detail.adviceTheme)}」</div>` : ''}
+            <div class="lot-body-text"><p>${escapeHtml(lot.detail.advice)}</p></div>
+          </div>`;
+      }
+      if (lot.detail.modern || lot.detail.classical.length) {
+        storiesPanelHtml += `
+          <div class="lot-card">
+            ${lot.detail.modern ? `
+              <div class="lot-section-eyebrow">✦ 白話釋義</div>
+              <div class="lot-body-text" style="margin-bottom:${lot.detail.classical.length ? '12px' : '0'};">
+                <p>${escapeHtml(lot.detail.modern)}</p>
+              </div>` : ''}
+            ${lot.detail.classical.length ? `
+              <div class="lot-section-eyebrow">✦ 古義詳解</div>
+              <div class="lot-body-text">
+                ${lot.detail.classical.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+              </div>` : ''}
+          </div>`;
+      }
+      if (lot.stories.length) {
+        storiesPanelHtml += lot.stories.map(st => `
+          <div class="story-card">
+            <div class="story-header">
+              <span class="story-tag">${escapeHtml(st.label)}</span>
+              <span class="story-title">${escapeHtml(st.title)}</span>
+            </div>
+            <div class="lot-body-text">
+              ${st.paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+            </div>
+          </div>`).join('');
+      }
+      document.getElementById('lot-panel-stories').innerHTML = storiesPanelHtml;
+
+      switchLotTab('overview');
+    }
+
     function drawLot() {
       if (parsedLots.length === 0) initLotsData();
       if (parsedLots.length === 0) {
@@ -724,34 +1569,7 @@
 
       // 隨機抽取 1~100 籤
       const randomIndex = Math.floor(Math.random() * parsedLots.length);
-      const lot = parsedLots[randomIndex];
-
-      document.getElementById('lot-placeholder').style.display = 'none';
-      document.getElementById('lot-result-box').style.display = 'block';
-
-      document.getElementById('lot-title').innerText = lot.title;
-      document.getElementById('lot-poem').innerText = lot.poem;
-      document.getElementById('lot-summary').innerHTML = 
-        `<b>【本簽精髓】</b> ${lot.essence}<br><br>` +
-        `<b>【詩意】</b> ${lot.meaning}<br>` +
-        `<b>【解曰】</b> ${lot.explain}`;
-      
-      document.getElementById('lot-full').innerText = lot.fullText;
-      document.getElementById('lot-full').style.display = 'none';
-      document.getElementById('expand-btn').innerText = '📖 展開完整解籤與故事';
-      document.getElementById('lot-content-area').scrollTop = 0;
-    }
-
-    function toggleFullLot() {
-      const fullDiv = document.getElementById('lot-full');
-      const btn = document.getElementById('expand-btn');
-      if (fullDiv.style.display === 'none') {
-        fullDiv.style.display = 'block';
-        btn.innerText = '🔼 收起完整解籤';
-      } else {
-        fullDiv.style.display = 'none';
-        btn.innerText = '📖 展開完整解籤與故事';
-      }
+      renderLot(parsedLots[randomIndex]);
     }
 	// --- 心經卡拉OK導讀與三大法器邏輯 ---
     // 已幫你把「菩薩觀自在菩薩」中間補上空格，確保每一句完美切開！
